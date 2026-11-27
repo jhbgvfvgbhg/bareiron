@@ -423,6 +423,25 @@ body {
 .board.picture .ball {
   display: none;
 }
+
+/* optional little corner numbers on top of the picture */
+.board.picture.numbers .num {
+  display: block;
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  z-index: 3;
+  font-family: 'Clear Sans', Arial, sans-serif;
+  font-weight: 700;
+  font-size: max(7px, calc(var(--cell, 100px) * 0.26));
+  line-height: 1.25;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  text-shadow: none;
+  pointer-events: none;
+}
 .board.picture .tile {
   background-repeat: no-repeat;
 }

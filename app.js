@@ -19,7 +19,8 @@ const state = {
   timer: null,
   invertArrows: false, // arrow keys drive the gap the other way round
   picture: null, // data URL sliced across the tiles
-  wallpaper: null // data URL for the page background
+  wallpaper: null, // data URL for the page background
+  showCornerNumbers: false // little numbers on picture tiles
 };
 
 const els = {
@@ -43,6 +44,7 @@ const els = {
   inPicture: document.getElementById('in-picture'),
   inWallpaper: document.getElementById('in-wallpaper'),
   btnClearLook: document.getElementById('btn-clear-look'),
+  btnCornerNumbers: document.getElementById('btn-corner-numbers'),
   lookStatus: document.getElementById('look-status')
 };
 
@@ -184,6 +186,15 @@ function applyPictureSlice(tile, number) {
 
 function applyLook() {
   els.board.classList.toggle('picture', Boolean(state.picture));
+  els.board.classList.toggle(
+    'numbers',
+    Boolean(state.picture) && state.showCornerNumbers
+  );
+  els.btnCornerNumbers.disabled = !state.picture;
+  els.btnCornerNumbers.setAttribute(
+    'aria-pressed',
+    String(Boolean(state.picture) && state.showCornerNumbers)
+  );
   document.body.style.backgroundImage = state.wallpaper
     ? `url(${state.wallpaper})`
     : '';
@@ -463,6 +474,11 @@ els.inWallpaper.addEventListener('change', () => {
     state.wallpaper = dataUrl;
     applyLook();
   });
+});
+
+els.btnCornerNumbers.addEventListener('click', () => {
+  state.showCornerNumbers = !state.showCornerNumbers;
+  applyLook();
 });
 
 els.btnClearLook.addEventListener('click', () => {
