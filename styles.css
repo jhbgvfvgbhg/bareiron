@@ -76,6 +76,11 @@ body {
   margin: 0 auto;
 }
 
+/* the board grows in picture mode, so the page column grows with it */
+.app.has-picture {
+  max-width: 640px;
+}
+
 /* ---------- header ---------- */
 .header h1 {
   margin: 0 0 18px;
@@ -422,6 +427,12 @@ body {
 .board.picture .num,
 .board.picture .ball {
   display: none;
+}
+
+/* picture mode keeps the slices visually joined */
+.board.picture .slot,
+.board.picture .tile {
+  border-radius: 4px;
 }
 
 /* optional little corner numbers on top of the picture */

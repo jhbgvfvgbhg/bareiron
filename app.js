@@ -110,10 +110,18 @@ function scramble() {
 /* ---------------- layout ---------------- */
 
 function layout() {
-  const available = Math.min(500, document.documentElement.clientWidth - 32);
+  const pictureMode = Boolean(state.picture);
+  // A picture needs pixels to read: give it a wider board, tighter gaps and
+  // slim padding, so the slices are both bigger and sit closer together.
+  const maxWidth = pictureMode ? 640 : 500;
+  const available = Math.min(maxWidth, document.documentElement.clientWidth - 32);
   // No upper limit on the grid, so gaps, padding and cells all shrink to fit.
-  const pad = Math.max(2, Math.min(15, Math.round(available * 0.03)));
-  const gap = Math.max(1, Math.min(15, Math.round(60 / state.cols)));
+  const pad = pictureMode
+    ? Math.max(2, Math.round(available * 0.012))
+    : Math.max(2, Math.min(15, Math.round(available * 0.03)));
+  const gap = pictureMode
+    ? Math.max(1, Math.min(4, Math.round(24 / state.cols)))
+    : Math.max(1, Math.min(15, Math.round(60 / state.cols)));
   const cell = Math.max(
     2,
     Math.floor((available - pad * 2 - gap * (state.cols - 1)) / state.cols)
@@ -186,6 +194,8 @@ function applyPictureSlice(tile, number) {
 
 function applyLook() {
   els.board.classList.toggle('picture', Boolean(state.picture));
+  const app = document.querySelector('.app');
+  if (app) app.classList.toggle('has-picture', Boolean(state.picture));
   els.board.classList.toggle(
     'numbers',
     Boolean(state.picture) && state.showCornerNumbers
@@ -414,7 +424,7 @@ els.chkReverse.addEventListener('change', () => {
 
 /* ---------------- custom picture / wallpaper ---------------- */
 
-const MAX_IMAGE_EDGE = 1400;
+const MAX_IMAGE_EDGE = 2000;
 
 /** Downscale before keeping the image, so big photos don't blow up memory. */
 function loadImage(file, done) {
@@ -435,7 +445,7 @@ function loadImage(file, done) {
     canvas.getContext('2d').drawImage(img, 0, 0, width, height);
     URL.revokeObjectURL(url);
     try {
-      done(canvas.toDataURL('image/jpeg', 0.86));
+      done(canvas.toDataURL('image/jpeg', 0.93));
     } catch (error) {
       done(null);
     }
@@ -458,6 +468,7 @@ els.inPicture.addEventListener('change', () => {
       return;
     }
     state.picture = dataUrl;
+    layout();
     buildBoard();
     applyLook();
   });
@@ -486,6 +497,7 @@ els.btnClearLook.addEventListener('click', () => {
   state.wallpaper = null;
   els.inPicture.value = '';
   els.inWallpaper.value = '';
+  layout();
   buildBoard();
   applyLook();
 });
