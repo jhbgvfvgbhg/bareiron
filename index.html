@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Puzzle — custom level creator</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="app">
+  <header class="header">
+    <h1><span id="title-count">15</span> Puzzle</h1>
+  </header>
+
+  <section class="creator" aria-label="Level creator">
+    <h2 class="creator-title">Level creator</h2>
+    <div class="creator-fields">
+      <label for="in-cols">Columns
+        <input id="in-cols" type="number" min="2" max="10" step="1" value="4" inputmode="numeric">
+      </label>
+      <label for="in-rows">Rows
+        <input id="in-rows" type="number" min="2" max="10" step="1" value="4" inputmode="numeric">
+      </label>
+      <button id="btn-build" class="btn">Build level</button>
+    </div>
+    <div class="presets">
+      <span class="presets-label">Quick</span>
+      <button class="chip" data-rows="2" data-cols="2">2×2</button>
+      <button class="chip" data-rows="3" data-cols="3">3×3</button>
+      <button class="chip" data-rows="4" data-cols="4">4×4</button>
+      <button class="chip" data-rows="5" data-cols="5">5×5</button>
+      <button class="chip" data-rows="6" data-cols="6">6×6</button>
+      <button class="chip" data-rows="4" data-cols="6">4×6</button>
+    </div>
+    <p class="creator-hint">Tiles = rows × columns − 1 · <span id="level-summary">4 × 4 = 15 tiles</span> · max 10 per side</p>
+  </section>
+
+  <section class="scorebar">
+    <button id="btn-new" class="btn">New game</button>
+    <div class="score">
+      <div class="score-cell">
+        <div class="score-label">Time</div>
+        <div id="stat-time" class="score-value">0s</div>
+      </div>
+      <div class="score-cell">
+        <div class="score-label">Moves</div>
+        <div id="stat-moves" class="score-value">0</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="board-wrap">
+    <div id="board" class="board"></div>
+    <div id="pause-overlay" class="pause-overlay" hidden>
+      <button id="btn-resume" class="resume" aria-label="Resume game">
+        <svg viewBox="0 0 512 512" width="80" height="80" aria-hidden="true">
+          <path fill="#ffffff" d="M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8zm115.7 272l-176 101c-15.8 8.8-35.7-2.5-35.7-21V152c0-18.4 19.8-29.8 35.7-21l176 107c16.4 9.2 16.4 32.9 0 42z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button id="btn-pause" class="btn wide" disabled>Pause</button>
+  </div>
+
+  <div class="settings">
+    <label class="toggle" for="chk-reverse">
+      <input id="chk-reverse" type="checkbox">
+      <span>Reverse arrow keys</span>
+    </label>
+  </div>
+
+  <p class="hint">
+    Move tiles in the grid to order them from
+    <strong>1 to <span id="hint-max">15</span></strong>.
+    Click a tile beside the gap, or use the arrow keys / WASD / swipe.
+  </p>
+
+  <footer class="footer">
+    <p>Remake of <a href="https://github.com/imshubhamsingh/15-puzzle" target="_blank" rel="noreferrer">imshubhamsingh/15-puzzle</a>, with a custom level creator.</p>
+  </footer>
+</main>
+
+<div id="win" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div id="win-title" class="modal-title">Excellent!</div>
+    <p class="modal-body" id="win-body">It took you <b>0</b> moves.</p>
+    <button id="btn-again" class="btn wide">Play again</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
