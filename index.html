@@ -71,6 +71,20 @@
     </label>
   </div>
 
+  <section class="creator look" aria-label="Customise">
+    <h2 class="creator-title">Customise</h2>
+    <div class="look-actions">
+      <label class="file-btn">Picture for tiles
+        <input id="in-picture" type="file" accept="image/*">
+      </label>
+      <label class="file-btn">Wallpaper
+        <input id="in-wallpaper" type="file" accept="image/*">
+      </label>
+      <button id="btn-clear-look" class="chip" type="button">Reset look</button>
+    </div>
+    <p class="creator-hint" id="look-status">No custom image — tiles show numbers.</p>
+  </section>
+
   <p class="hint">
     Move tiles in the grid to order them from
     <strong>1 to <span id="hint-max">15</span></strong>.

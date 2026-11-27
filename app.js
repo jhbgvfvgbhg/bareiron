@@ -18,7 +18,9 @@ const state = {
   seconds: 0,
   status: 'idle', // idle | playing | paused | won
   timer: null,
-  invertArrows: false // arrow keys drive the gap the other way round
+  invertArrows: false, // arrow keys drive the gap the other way round
+  picture: null, // data URL sliced across the tiles
+  wallpaper: null // data URL for the page background
 };
 
 const els = {
@@ -38,7 +40,11 @@ const els = {
   hintMax: document.getElementById('hint-max'),
   win: document.getElementById('win'),
   winBody: document.getElementById('win-body'),
-  chkReverse: document.getElementById('chk-reverse')
+  chkReverse: document.getElementById('chk-reverse'),
+  inPicture: document.getElementById('in-picture'),
+  inWallpaper: document.getElementById('in-wallpaper'),
+  btnClearLook: document.getElementById('btn-clear-look'),
+  lookStatus: document.getElementById('look-status')
 };
 
 /* ---------------- grid helpers ---------------- */
@@ -141,6 +147,7 @@ function buildBoard() {
       tile.textContent = '';
       tile.setAttribute('aria-label', `Tile ${number}`);
       tile.dataset.index = String(index);
+      applyPictureSlice(tile, number);
 
       const ball1 = document.createElement('span');
       ball1.className = 'ball b1';
@@ -158,6 +165,37 @@ function buildBoard() {
   });
 
   els.board.replaceChildren(frag);
+}
+
+/**
+ * Each tile shows the piece of the picture that belongs in its home cell,
+ * so the image only lines up when the puzzle is solved.
+ */
+function applyPictureSlice(tile, number) {
+  if (!state.picture) return;
+  const home = number - 1;
+  const col = home % state.cols;
+  const row = Math.floor(home / state.cols);
+  tile.style.backgroundImage = `url(${state.picture})`;
+  tile.style.backgroundSize = `${state.cols * 100}% ${state.rows * 100}%`;
+  tile.style.backgroundPosition = `${(col / (state.cols - 1)) * 100}% ${(row / (state.rows - 1)) * 100}%`;
+}
+
+function applyLook() {
+  els.board.classList.toggle('picture', Boolean(state.picture));
+  document.body.style.backgroundImage = state.wallpaper
+    ? `url(${state.wallpaper})`
+    : '';
+
+  if (state.picture && state.wallpaper) {
+    els.lookStatus.textContent = 'Custom tiles and wallpaper loaded.';
+  } else if (state.picture) {
+    els.lookStatus.textContent = 'Tiles show slices of your picture — finish the puzzle to rebuild it.';
+  } else if (state.wallpaper) {
+    els.lookStatus.textContent = 'Wallpaper set. Tiles still show numbers.';
+  } else {
+    els.lookStatus.textContent = 'No custom image — tiles show numbers.';
+  }
 }
 
 function syncHud() {
@@ -220,6 +258,7 @@ function newGame(rows = state.rows, cols = state.cols) {
   buildBoard();
   syncHud();
   highlightPreset();
+  applyLook();
 
   els.board.dataset.anim = 'on';
   window.setTimeout(() => {
@@ -356,6 +395,79 @@ document.addEventListener('keydown', (event) => {
 
 els.chkReverse.addEventListener('change', () => {
   state.invertArrows = els.chkReverse.checked;
+});
+
+/* ---------------- custom picture / wallpaper ---------------- */
+
+const MAX_IMAGE_EDGE = 1400;
+
+/** Downscale before keeping the image, so big photos don't blow up memory. */
+function loadImage(file, done) {
+  if (!file || !file.type.startsWith('image/')) {
+    done(null);
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+
+  img.onload = () => {
+    const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(img.width, img.height));
+    const width = Math.max(1, Math.round(img.width * scale));
+    const height = Math.max(1, Math.round(img.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+    URL.revokeObjectURL(url);
+    try {
+      done(canvas.toDataURL('image/jpeg', 0.86));
+    } catch (error) {
+      done(null);
+    }
+  };
+
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    done(null);
+  };
+
+  img.src = url;
+}
+
+els.inPicture.addEventListener('change', () => {
+  const file = els.inPicture.files && els.inPicture.files[0];
+  if (!file) return;
+  loadImage(file, (dataUrl) => {
+    if (!dataUrl) {
+      els.lookStatus.textContent = 'That file could not be read as an image.';
+      return;
+    }
+    state.picture = dataUrl;
+    buildBoard();
+    applyLook();
+  });
+});
+
+els.inWallpaper.addEventListener('change', () => {
+  const file = els.inWallpaper.files && els.inWallpaper.files[0];
+  if (!file) return;
+  loadImage(file, (dataUrl) => {
+    if (!dataUrl) {
+      els.lookStatus.textContent = 'That file could not be read as an image.';
+      return;
+    }
+    state.wallpaper = dataUrl;
+    applyLook();
+  });
+});
+
+els.btnClearLook.addEventListener('click', () => {
+  state.picture = null;
+  state.wallpaper = null;
+  els.inPicture.value = '';
+  els.inWallpaper.value = '';
+  buildBoard();
+  applyLook();
 });
 
 // Swipe to slide along an axis.

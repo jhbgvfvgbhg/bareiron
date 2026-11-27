@@ -62,7 +62,11 @@ body {
   margin: 0;
   padding: 24px 16px 48px;
   font-family: 'Clear Sans', Arial, sans-serif;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
   color: #fff;
 }
 
@@ -373,6 +377,54 @@ body {
   margin-top: 10px;
   display: flex;
   justify-content: center;
+}
+
+/* ---------- custom look ---------- */
+.look {
+  margin-top: 14px;
+}
+.look-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.file-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  border-radius: 999px;
+  padding: 7px 13px;
+  font-size: 13px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.85);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.file-btn:hover {
+  background: var(--pink);
+  color: #fff;
+}
+.file-btn:focus-within {
+  outline: 2px solid var(--pink);
+  outline-offset: 2px;
+}
+.file-btn input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* picture mode: tiles are slices of the chosen image, so text is in the way */
+.board.picture .num,
+.board.picture .ball {
+  display: none;
+}
+.board.picture .tile {
+  background-repeat: no-repeat;
 }
 .toggle {
   display: inline-flex;
