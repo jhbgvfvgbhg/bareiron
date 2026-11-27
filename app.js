@@ -6,8 +6,7 @@
  * 1..rows*cols-1 with one empty slot.
  * ------------------------------------------------------------------ */
 
-const MIN_SIDE = 2;
-const MAX_SIDE = 10;
+const MIN_SIDE = 2; // 1-wide boards cannot hold a gap plus a tile
 
 const state = {
   rows: 4,
@@ -110,10 +109,12 @@ function scramble() {
 
 function layout() {
   const available = Math.min(500, document.documentElement.clientWidth - 32);
-  const pad = Math.max(8, Math.round(available * 0.03));
-  const gap = Math.max(4, Math.min(15, Math.round(60 / state.cols)));
-  const cell = Math.floor(
-    (available - pad * 2 - gap * (state.cols - 1)) / state.cols
+  // No upper limit on the grid, so gaps, padding and cells all shrink to fit.
+  const pad = Math.max(2, Math.min(15, Math.round(available * 0.03)));
+  const gap = Math.max(1, Math.min(15, Math.round(60 / state.cols)));
+  const cell = Math.max(
+    2,
+    Math.floor((available - pad * 2 - gap * (state.cols - 1)) / state.cols)
   );
 
   els.board.style.setProperty('--cols', state.cols);
@@ -212,7 +213,7 @@ function syncHud() {
 }
 
 function highlightPreset() {
-  document.querySelectorAll('.chip').forEach((chip) => {
+  document.querySelectorAll('.presets .chip').forEach((chip) => {
     const match =
       Number(chip.dataset.rows) === state.rows &&
       Number(chip.dataset.cols) === state.cols;
@@ -240,8 +241,9 @@ function startTimer() {
 /* ---------------- game flow ---------------- */
 
 function newGame(rows = state.rows, cols = state.cols) {
-  state.rows = Math.min(MAX_SIDE, Math.max(MIN_SIDE, Math.trunc(rows)));
-  state.cols = Math.min(MAX_SIDE, Math.max(MIN_SIDE, Math.trunc(cols)));
+  if (!Number.isFinite(rows) || !Number.isFinite(cols)) return;
+  state.rows = Math.max(MIN_SIDE, Math.trunc(rows));
+  state.cols = Math.max(MIN_SIDE, Math.trunc(cols));
   stopTimer();
 
   const { board, blank } = scramble();
@@ -342,7 +344,9 @@ els.btnBuild.addEventListener('click', () => {
   });
 });
 
-document.querySelectorAll('.chip').forEach((chip) => {
+// Only the size presets rebuild the board — "Reset look" is a .chip too, but
+// it has no data-rows/data-cols and must not trigger a new game.
+document.querySelectorAll('.presets .chip').forEach((chip) => {
   chip.addEventListener('click', () => {
     newGame(Number(chip.dataset.rows), Number(chip.dataset.cols));
   });

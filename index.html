@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Puzzle — custom level creator</title>
-<link rel="stylesheet" href="styles.css?v=20261127a">
+<link rel="stylesheet" href="styles.css?v=20261127c">
 </head>
 <body>
 <main class="app">
@@ -16,10 +16,10 @@
     <h2 class="creator-title">Level creator</h2>
     <div class="creator-fields">
       <label for="in-cols">Columns
-        <input id="in-cols" type="number" min="2" max="10" step="1" value="4" inputmode="numeric">
+        <input id="in-cols" type="number" min="2" step="1" value="4" inputmode="numeric">
       </label>
       <label for="in-rows">Rows
-        <input id="in-rows" type="number" min="2" max="10" step="1" value="4" inputmode="numeric">
+        <input id="in-rows" type="number" min="2" step="1" value="4" inputmode="numeric">
       </label>
       <button id="btn-build" class="btn">Build level</button>
     </div>
@@ -32,7 +32,7 @@
       <button class="chip" data-rows="6" data-cols="6">6×6</button>
       <button class="chip" data-rows="4" data-cols="6">4×6</button>
     </div>
-    <p class="creator-hint">Tiles = rows × columns − 1 · <span id="level-summary">4 × 4 = 15 tiles</span> · max 10 per side</p>
+    <p class="creator-hint">Tiles = rows × columns − 1 · <span id="level-summary">4 × 4 = 15 tiles</span></p>
   </section>
 
   <section class="scorebar">
@@ -104,6 +104,6 @@
   </div>
 </div>
 
-<script src="app.js?v=20261127a"></script>
+<script src="app.js?v=20261127c"></script>
 </body>
 </html>
