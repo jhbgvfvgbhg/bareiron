@@ -72,13 +72,9 @@ body {
 
 .app {
   width: 100%;
-  max-width: 500px;
+  /* layout() raises this when the board is wider (picture mode, fixed tiles) */
+  max-width: var(--app-max, 500px);
   margin: 0 auto;
-}
-
-/* the board grows in picture mode, so the page column grows with it */
-.app.has-picture {
-  max-width: 640px;
 }
 
 /* ---------- header ---------- */
@@ -142,6 +138,70 @@ body {
 .creator-fields input::-webkit-inner-spin-button {
   opacity: 1;
 }
+.slider-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: flex-end;
+}
+.slider-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1 1 190px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  font-weight: 700;
+}
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+}
+.slider-label b {
+  color: #fff;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+.slider-fields input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+  accent-color: var(--tile-teal);
+  cursor: grab;
+  touch-action: pan-y;
+}
+.slider-fields input[type='range']:active {
+  cursor: grabbing;
+}
+.slider-fields input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3px solid var(--bg);
+  background: var(--tile-teal);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.slider-fields input[type='range']::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 3px solid var(--bg);
+  background: var(--tile-teal);
+}
+.slider-fields input[type='range']:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 4px;
+}
+
 .presets {
   display: flex;
   flex-wrap: wrap;
@@ -258,6 +318,9 @@ body {
 .board-wrap {
   position: relative;
   border-radius: 12px;
+  /* fixed tile sizes can push the board past the page column */
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 .board {
   display: grid;
@@ -272,7 +335,7 @@ body {
 }
 .slot {
   width: var(--cell, 100px);
-  height: var(--cell, 100px);
+  height: var(--cell-h, var(--cell, 100px));
   border-radius: 10px;
   background: var(--tile-base);
   position: relative;

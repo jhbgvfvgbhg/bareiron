@@ -7,6 +7,10 @@
  * ------------------------------------------------------------------ */
 
 const MIN_SIDE = 2; // 1-wide boards cannot hold a gap plus a tile
+const MIN_TILE = 12; // px, smaller is unreadable and unclickable
+const MAX_TILE = 400;
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 const state = {
   rows: 4,
@@ -20,7 +24,9 @@ const state = {
   invertArrows: false, // arrow keys drive the gap the other way round
   picture: null, // data URL sliced across the tiles
   wallpaper: null, // data URL for the page background
-  showCornerNumbers: false // little numbers on picture tiles
+  showCornerNumbers: false, // little numbers on picture tiles
+  tileW: null, // pinned tile width in px, null = fit the window
+  tileH: null // pinned tile height in px, null = shadow the width
 };
 
 const els = {
@@ -45,7 +51,13 @@ const els = {
   inWallpaper: document.getElementById('in-wallpaper'),
   btnClearLook: document.getElementById('btn-clear-look'),
   btnCornerNumbers: document.getElementById('btn-corner-numbers'),
-  lookStatus: document.getElementById('look-status')
+  lookStatus: document.getElementById('look-status'),
+  inTileW: document.getElementById('in-tile-w'),
+  inTileH: document.getElementById('in-tile-h'),
+  tileWVal: document.getElementById('tile-w-val'),
+  tileHVal: document.getElementById('tile-h-val'),
+  btnAutoSize: document.getElementById('btn-auto-size'),
+  sizeStatus: document.getElementById('size-status')
 };
 
 /* ---------------- grid helpers ---------------- */
@@ -113,24 +125,66 @@ function layout() {
   const pictureMode = Boolean(state.picture);
   // A picture needs pixels to read: give it a wider board, tighter gaps and
   // slim padding, so the slices are both bigger and sit closer together.
-  const maxWidth = pictureMode ? 640 : 500;
-  const available = Math.min(maxWidth, document.documentElement.clientWidth - 32);
-  // No upper limit on the grid, so gaps, padding and cells all shrink to fit.
-  const pad = pictureMode
-    ? Math.max(2, Math.round(available * 0.012))
-    : Math.max(2, Math.min(15, Math.round(available * 0.03)));
-  const gap = pictureMode
-    ? Math.max(1, Math.min(4, Math.round(24 / state.cols)))
-    : Math.max(1, Math.min(15, Math.round(60 / state.cols)));
-  const cell = Math.max(
-    2,
-    Math.floor((available - pad * 2 - gap * (state.cols - 1)) / state.cols)
-  );
+  const baseMax = pictureMode ? 640 : 500;
+  const viewport = document.documentElement.clientWidth - 16;
+  const fixedW = state.tileW ? clamp(state.tileW, MIN_TILE, MAX_TILE) : null;
+  const fixedH = state.tileH ? clamp(state.tileH, MIN_TILE, MAX_TILE) : null;
+
+  let pad;
+  let gap;
+  let cellW;
+  let cellH;
+
+  if (fixedW || fixedH) {
+    // A fixed tile size wins; a blank side falls back to the other one.
+    cellW = fixedW || fixedH;
+    cellH = fixedH || fixedW;
+    pad = pictureMode
+      ? Math.max(2, Math.round(cellW * 0.05))
+      : Math.max(2, Math.min(15, Math.round(cellW * 0.14)));
+    gap = pictureMode
+      ? Math.max(1, Math.round(cellW * 0.026))
+      : Math.max(1, Math.min(15, Math.round(cellW * 0.14)));
+  } else {
+    const available = Math.min(baseMax, document.documentElement.clientWidth - 32);
+    // No upper limit on the grid, so gaps, padding and cells all shrink to fit.
+    pad = pictureMode
+      ? Math.max(2, Math.round(available * 0.012))
+      : Math.max(2, Math.min(15, Math.round(available * 0.03)));
+    gap = pictureMode
+      ? Math.max(1, Math.min(4, Math.round(24 / state.cols)))
+      : Math.max(1, Math.min(15, Math.round(60 / state.cols)));
+    cellW = Math.max(
+      2,
+      Math.floor((available - pad * 2 - gap * (state.cols - 1)) / state.cols)
+    );
+    cellH = cellW;
+  }
+
+  const boardWidth = cellW * state.cols + gap * (state.cols - 1) + pad * 2;
+  const app = document.querySelector('.app');
+  if (app) {
+    app.style.setProperty(
+      '--app-max',
+      `${Math.max(320, Math.min(Math.max(baseMax, boardWidth), viewport))}px`
+    );
+  }
 
   els.board.style.setProperty('--cols', state.cols);
   els.board.style.setProperty('--gap', `${gap}px`);
   els.board.style.setProperty('--pad', `${pad}px`);
-  els.board.style.setProperty('--cell', `${cell}px`);
+  els.board.style.setProperty('--cell', `${cellW}px`);
+  els.board.style.setProperty('--cell-h', `${cellH}px`);
+
+  // Keep the sliders on whatever the board is actually using, so dragging
+  // always starts from the current size.
+  els.inTileW.value = String(cellW);
+  els.inTileH.value = String(cellH);
+  els.tileWVal.textContent = `${cellW} px`;
+  els.tileHVal.textContent = `${cellH} px`;
+  els.sizeStatus.textContent = fixedW || fixedH
+    ? `Fixed tiles: ${cellW} \u00d7 ${cellH} px.`
+    : 'Auto — tiles fit the window.';
 }
 
 /* ---------------- rendering ---------------- */
@@ -194,8 +248,6 @@ function applyPictureSlice(tile, number) {
 
 function applyLook() {
   els.board.classList.toggle('picture', Boolean(state.picture));
-  const app = document.querySelector('.app');
-  if (app) app.classList.toggle('has-picture', Boolean(state.picture));
   els.board.classList.toggle(
     'numbers',
     Boolean(state.picture) && state.showCornerNumbers
@@ -420,6 +472,26 @@ document.addEventListener('keydown', (event) => {
 
 els.chkReverse.addEventListener('change', () => {
   state.invertArrows = els.chkReverse.checked;
+});
+
+/* ---------------- tile size ---------------- */
+
+// Dragging a slider pins that dimension; the other one keeps following the
+// board (height copies width until it is dragged too).
+els.inTileW.addEventListener('input', () => {
+  state.tileW = clamp(Math.round(Number(els.inTileW.value)), MIN_TILE, MAX_TILE);
+  layout();
+});
+
+els.inTileH.addEventListener('input', () => {
+  state.tileH = clamp(Math.round(Number(els.inTileH.value)), MIN_TILE, MAX_TILE);
+  layout();
+});
+
+els.btnAutoSize.addEventListener('click', () => {
+  state.tileW = null;
+  state.tileH = null;
+  layout();
 });
 
 /* ---------------- custom picture / wallpaper ---------------- */

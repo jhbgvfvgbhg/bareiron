@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Puzzle — custom level creator</title>
-<link rel="stylesheet" href="styles.css?v=20261127e">
+<link rel="stylesheet" href="styles.css?v=20261127g">
 </head>
 <body>
 <main class="app">
@@ -33,6 +33,22 @@
       <button class="chip" data-rows="4" data-cols="6">4×6</button>
     </div>
     <p class="creator-hint">Tiles = rows × columns − 1 · <span id="level-summary">4 × 4 = 15 tiles</span></p>
+  </section>
+
+  <section class="creator size" aria-label="Tile size">
+    <h2 class="creator-title">Tile size</h2>
+    <div class="slider-fields">
+      <label for="in-tile-w">
+        <span class="slider-label">Tile width <b id="tile-w-val">106 px</b></span>
+        <input id="in-tile-w" type="range" min="12" max="400" step="1" value="106">
+      </label>
+      <label for="in-tile-h">
+        <span class="slider-label">Tile height <b id="tile-h-val">106 px</b></span>
+        <input id="in-tile-h" type="range" min="12" max="400" step="1" value="106">
+      </label>
+      <button id="btn-auto-size" class="chip" type="button">Auto size</button>
+    </div>
+    <p class="creator-hint" id="size-status">Auto — tiles fit the window.</p>
   </section>
 
   <section class="scorebar">
@@ -105,6 +121,6 @@
   </div>
 </div>
 
-<script src="app.js?v=20261127e"></script>
+<script src="app.js?v=20261127g"></script>
 </body>
 </html>
